@@ -1,0 +1,1547 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="IT RAL to Netto Salary — Italian gross-to-net salary calculator across 13 or 14 monthly payments with INPS 9.19%, 3-tier IRPEF, detrazioni lavoro dipendente, and regional/municipal addizionali.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IT RAL to Netto Salary">
+  <meta property="og:description" content="Calculate Italian net monthly and annual salary from RAL across 13 or 14 payments offline.">
+  <title>IT RAL to Netto Salary</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #252f28;
+  --muted: #5b665e;
+  --accent: #2f5746;
+  --accent-soft: #e6eee9;
+  --tax-color: #7d6b4f;
+  --inps-color: #b46a52;
+  --line: #e2e0d5;
+  --soft: #ebe8dd;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 46rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.2rem, 110px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head, .field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#monthlyNetValue {
+  font-size: clamp(2.1rem, 7vw, 3rem);
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.95rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.92rem;
+}
+
+.hero-foot.secondary-foot {
+  padding-top: 6px;
+  border-top: 0;
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+.accent-text { color: var(--accent) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 52px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.stepper input[type="number"],
+.rate-grid input[type="number"],
+#regionSelect {
+  width: 100%;
+  min-width: 0;
+  font-weight: 600;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.stepper input[type="number"],
+.rate-grid input[type="number"] {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  font-variant-numeric: tabular-nums;
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.split-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.86rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 44px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.rate-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+.swatch-net { background: var(--accent) }
+.swatch-irpef { background: var(--tax-color) }
+.swatch-inps { background: var(--inps-color) }
+
+.bar-wrap {
+  width: 100%;
+  border-radius: 999px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+#splitSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.ledger {
+  margin: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.ledger-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.9rem;
+}
+
+.ledger-row[hidden] { display: none }
+
+.ledger-row dt {
+  color: var(--muted);
+}
+
+.ledger-row dd {
+  margin: 0;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ledger-total {
+  border-bottom: 0;
+  padding-top: 8px;
+  font-size: 0.98rem;
+}
+
+.ledger-total dt {
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.ledger-total dd {
+  font-weight: 700;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .split-controls { grid-template-columns: 1fr }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share {
+  display: block;
+  width: 100%;
+  margin-top: .75rem;
+  margin-bottom: .75rem;
+  background: var(--soft);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">IT RAL to Netto</strong>
+          <span class="region-badge" data-text="regionBadge">IT Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated monthly net</span>
+        <span id="ratioPill" class="status-pill" dir="ltr">73.9% net</span>
+      </div>
+      <div class="hero-metric">
+        <output id="monthlyNetValue" dir="ltr">€0</output>
+        <span id="monthlySub" class="sub-metric" dir="ltr">/ mo (×13)</span>
+      </div>
+      <div class="hero-foot">
+        <span class="muted" data-text="annualNetLabel">Annual net</span>
+        <strong id="annualNetValue" class="num" dir="ltr">€0</strong>
+      </div>
+      <div class="hero-foot secondary-foot">
+        <span class="muted" data-text="effectiveTaxLabel">Total deductions</span>
+        <strong id="effectiveRateValue" class="num" dir="ltr">0.0%</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="field-head">
+          <label for="ralInput" class="label" data-text="ralLabel">Annual gross salary (RAL)</label>
+          <span id="monthlyGrossText" class="muted num" dir="ltr">€2,692 / mo</span>
+        </div>
+        <div class="stepper">
+          <button id="ralDown" type="button" aria-label="−1000">−1k</button>
+          <input id="ralInput" type="number" inputmode="numeric" min="0" max="500000" step="500" value="35000">
+          <button id="ralUp" type="button" aria-label="+1000">+1k</button>
+        </div>
+        <input id="ralRange" type="range" min="10000" max="120000" step="500" value="35000" aria-label="RAL slider">
+        <div class="preset-row" role="group" aria-label="RAL presets">
+          <button type="button" class="pill-sm" data-ral="25000">€25k</button>
+          <button type="button" class="pill-sm" data-ral="35000">€35k</button>
+          <button type="button" class="pill-sm" data-ral="45000">€45k</button>
+          <button type="button" class="pill-sm" data-ral="60000">€60k</button>
+        </div>
+      </div>
+
+      <div class="split-controls">
+        <div class="field">
+          <span class="label" data-text="mensilitaLabel">Monthly payments</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-mens="13" data-text="mens13">13 payments</button>
+            <button type="button" class="mode-btn" data-mens="14" data-text="mens14">14 payments</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="regionSelect" class="label" data-text="regionLabel">Addizionali (Region / City)</label>
+          <select id="regionSelect"></select>
+        </div>
+      </div>
+
+      <div class="rate-grid">
+        <div class="field">
+          <label for="regRateInput" class="label" data-text="regRateLabel">Regional (%)</label>
+          <input id="regRateInput" type="number" inputmode="decimal" min="0" max="5" step="0.01" value="1.73">
+        </div>
+        <div class="field">
+          <label for="munRateInput" class="label" data-text="munRateLabel">Municipal (%)</label>
+          <input id="munRateInput" type="number" inputmode="decimal" min="0" max="2" step="0.01" value="0.80">
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="breakdownTitle">Salary Breakdown</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net</span></span>
+          <span class="leg-item"><i class="swatch swatch-irpef"></i><span data-text="legendTax">IRPEF + Add.</span></span>
+          <span class="leg-item"><i class="swatch swatch-inps"></i><span data-text="legendInps">INPS</span></span>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <svg id="splitSvg" viewBox="0 0 600 28" role="img" aria-label="RAL split bar"></svg>
+      </div>
+
+      <dl class="ledger">
+        <div class="ledger-row">
+          <dt data-text="rowRal">Gross annual salary (RAL)</dt>
+          <dd id="valRal" class="num" dir="ltr">€0</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="rowInps">INPS contribution (9.19%)</dt>
+          <dd id="valInps" class="num" dir="ltr">−€0</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="rowTaxable">IRPEF taxable base</dt>
+          <dd id="valTaxable" class="num" dir="ltr">€0</dd>
+        </div>
+        <div class="ledger-row">
+          <dt id="labelIrpefGross">Gross IRPEF (23%/35%/43%)</dt>
+          <dd id="valIrpefGross" class="num" dir="ltr">€0</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="rowDetrazioni">Employee tax credits (Art. 13 + Wedge)</dt>
+          <dd id="valDetrazioni" class="num accent-text" dir="ltr">−€0</dd>
+        </div>
+        <div class="ledger-row" id="cuneoBonusRow" hidden>
+          <dt data-text="rowCuneoBonus">Tax-free fiscal wedge bonus (≤€20k)</dt>
+          <dd id="valCuneoBonus" class="num accent-text" dir="ltr">+€0</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="rowIrpefNet">Net IRPEF</dt>
+          <dd id="valIrpefNet" class="num" dir="ltr">−€0</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="rowAddizionali">Regional + Municipal addizionali</dt>
+          <dd id="valAddizionali" class="num" dir="ltr">−€0</dd>
+        </div>
+        <div class="ledger-row ledger-total">
+          <dt data-text="rowNetAnnual">Estimated net annual</dt>
+          <dd id="valNetAnnual" class="num accent-text" dir="ltr">€0</dd>
+        </div>
+      </dl>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="taxYearHeading">IRPEF Bracket Model</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-tax-year="2025" data-text="taxYear2025">2025 Model (23% / 35% / 43%)</button>
+        <button type="button" class="rule-btn" data-tax-year="2026" data-text="taxYear2026">2026 Legge di Bilancio (23% / 33% / 43%)</button>
+      </div>
+      <h3 data-text="cuneoHeading">Fiscal Wedge Relief (2025–2026)</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-cuneo="on" data-text="cuneoOn">Include Cuneo Fiscale (≤€40k)</button>
+        <button type="button" class="rule-btn" data-cuneo="off" data-text="cuneoOff">Standard TUIR only (no wedge relief)</button>
+      </div>
+      <p data-text="modelSources"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=it-ral-netto&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Italy-specific app: UI supports native Italian (it) + English (en) only.
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "IT RAL to Netto",
+    "regionBadge": "IT Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Rules",
+    "close": "Close",
+    "heroLabel": "Estimated monthly net",
+    "netRatioSuffix": "% net",
+    "monthlySub": "/ mo (×{m})",
+    "monthlyGrossSub": "{val} / mo gross",
+    "annualNetLabel": "Annual net",
+    "effectiveTaxLabel": "Total deductions",
+    "ralLabel": "Annual gross salary (RAL)",
+    "mensilitaLabel": "Monthly payments",
+    "mens13": "13 payments",
+    "mens14": "14 payments",
+    "regionLabel": "Addizionali (Region / City)",
+    "regionAvg": "National avg (1.73% + 0.80%)",
+    "regionLombardia": "Lombardia · Milano (1.73% + 0.80%)",
+    "regionLazio": "Lazio · Roma (3.33% + 0.90%)",
+    "regionEmilia": "Emilia-Romagna · Bologna (2.03% + 0.80%)",
+    "regionVeneto": "Veneto · Venezia (1.23% + 0.80%)",
+    "regionPiemonte": "Piemonte · Torino (2.13% + 0.80%)",
+    "regionToscana": "Toscana · Firenze (1.62% + 0.20%)",
+    "regionCampania": "Campania · Napoli (3.33% + 0.90%)",
+    "regionCustom": "Custom rates",
+    "regRateLabel": "Regional (%)",
+    "munRateLabel": "Municipal (%)",
+    "breakdownTitle": "Salary Breakdown",
+    "legendNet": "Net",
+    "legendTax": "IRPEF + Add.",
+    "legendInps": "INPS",
+    "rowRal": "Gross annual salary (RAL)",
+    "rowInps": "INPS contribution (9.19%)",
+    "rowTaxable": "IRPEF taxable base",
+    "rowIrpefGross2025": "Gross IRPEF (23%/35%/43%)",
+    "rowIrpefGross2026": "Gross IRPEF (23%/33%/43%)",
+    "rowDetrazioni": "Employee tax credits (Art. 13 + Wedge)",
+    "rowCuneoBonus": "Tax-free fiscal wedge bonus (≤€20k)",
+    "rowIrpefNet": "Net IRPEF",
+    "rowAddizionali": "Regional + Municipal addizionali",
+    "rowNetAnnual": "Estimated net annual",
+    "copySummary": "Copy summary",
+    "reset": "Reset",
+    "copied": "Summary copied to clipboard.",
+    "copyFallback": "Copy failed. Please select and copy from screen.",
+    "resetDone": "Inputs reset.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Italy 2025–2026 IRPEF/INPS model). Not official tax, legal, or financial advice.",
+    "taxYearHeading": "IRPEF Bracket Model",
+    "taxYear2025": "2025 Model (23% / 35% / 43%)",
+    "taxYear2026": "2026 Legge di Bilancio (23% / 33% / 43%)",
+    "cuneoHeading": "Fiscal Wedge Relief (2025–2026)",
+    "cuneoOn": "Include Cuneo Fiscale (≤€40k)",
+    "cuneoOff": "Standard TUIR only (no wedge relief)",
+    "modelSources": "Official 2025–2026 parameters: INPS employee IVS rate 9.19%; 3-tier IRPEF (23% ≤€28k, 35% [2025] or 33% [2026] €28k–€50k, 43% >€50k); Art. 13 TUIR employee tax credits (365 days); Legge di Bilancio 2025–2026 Cuneo Fiscale relief up to €40k; and Regional/Municipal addizionali.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built exclusively for Italian payroll (IT · lavoro dipendente). All calculations run locally in your browser with zero uploads. Figures are estimates for reference only and do not constitute official tax, legal, or financial advice; actual payslips (busta paga) vary by CCNL, family dependents, fringe benefits, and local progressive brackets.",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTemplate": "IT RAL to Netto ({year}, {m} payments)\nRAL: {ral} · INPS (9.19%): {inps}\nNet IRPEF: {irpef} · Addizionali: {add}\nNet Annual: {netAnnual}\nNet Monthly: {netMonthly} / mo"
+  },
+  "it": {
+    "name": "Italiano",
+    "appTitle": "RAL → Netto Italia",
+    "regionBadge": "Solo Italia",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida e Aliquote",
+    "close": "Chiudi",
+    "heroLabel": "Netto mensile stimato",
+    "netRatioSuffix": "% netto",
+    "monthlySub": "/ mese (×{m})",
+    "monthlyGrossSub": "{val} / mese lordo",
+    "annualNetLabel": "Netto annuale",
+    "effectiveTaxLabel": "Trattenute totali",
+    "ralLabel": "Retribuzione Annua Lorda (RAL)",
+    "mensilitaLabel": "Mensilità",
+    "mens13": "13 mensilità",
+    "mens14": "14 mensilità",
+    "regionLabel": "Addizionali (Regione / Comune)",
+    "regionAvg": "Media nazionale (1,73% + 0,80%)",
+    "regionLombardia": "Lombardia · Milano (1,73% + 0,80%)",
+    "regionLazio": "Lazio · Roma (3,33% + 0,90%)",
+    "regionEmilia": "Emilia-Romagna · Bologna (2,03% + 0,80%)",
+    "regionVeneto": "Veneto · Venezia (1,23% + 0,80%)",
+    "regionPiemonte": "Piemonte · Torino (2,13% + 0,80%)",
+    "regionToscana": "Toscana · Firenze (1,62% + 0,20%)",
+    "regionCampania": "Campania · Napoli (3,33% + 0,90%)",
+    "regionCustom": "Aliquote personalizzate",
+    "regRateLabel": "Regionale (%)",
+    "munRateLabel": "Comunale (%)",
+    "breakdownTitle": "Dettaglio Busta Paga",
+    "legendNet": "Netto",
+    "legendTax": "IRPEF + Add.",
+    "legendInps": "INPS",
+    "rowRal": "RAL (Lordo annuo)",
+    "rowInps": "Contributi INPS (9,19%)",
+    "rowTaxable": "Imponibile IRPEF",
+    "rowIrpefGross2025": "IRPEF lorda (23%/35%/43%)",
+    "rowIrpefGross2026": "IRPEF lorda (23%/33%/43%)",
+    "rowDetrazioni": "Detrazioni lav. dipendente (Art. 13 + Cuneo)",
+    "rowCuneoBonus": "Somma esente cuneo fiscale (≤20k €)",
+    "rowIrpefNet": "IRPEF netta",
+    "rowAddizionali": "Addizionali Regionale + Comunale",
+    "rowNetAnnual": "Netto annuale stimato",
+    "copySummary": "Copia riepilogo",
+    "reset": "Ripristina",
+    "copied": "Riepilogo copiato negli appunti.",
+    "copyFallback": "Copia non riuscita. Seleziona e copia dallo schermo.",
+    "resetDone": "Valori ripristinati.",
+    "undo": "Annulla",
+    "disclaimerShort": "Solo stima locale (modello Italia 2025–2026). Non costituisce consulenza fiscale, legale o finanziaria.",
+    "taxYearHeading": "Modello Scaglioni IRPEF",
+    "taxYear2025": "Modello 2025 (23% / 35% / 43%)",
+    "taxYear2026": "Legge di Bilancio 2026 (23% / 33% / 43%)",
+    "cuneoHeading": "Taglio del Cuneo Fiscale (2025–2026)",
+    "cuneoOn": "Includi Cuneo Fiscale (≤40k €)",
+    "cuneoOff": "Solo detrazioni TUIR (senza cuneo)",
+    "modelSources": "Parametri ufficiali 2025–2026: contributi INPS IVS dipendente 9,19%; IRPEF a 3 scaglioni (23% fino a 28k €, 35% [2025] o 33% [2026] da 28k a 50k €, 43% oltre 50k €); detrazioni Art. 13 TUIR (365 giorni); taglio cuneo fiscale Legge di Bilancio 2025–2026 fino a 40k €; addizionali regionali e comunali.",
+    "regionHeading": "Paese di Applicazione e Note Legali",
+    "regionNotice": "Strumento dedicato esclusivamente al lavoro dipendente in Italia (IT). Tutti i calcoli avvengono localmente nel browser senza invio dati. Le cifre sono stime indicative e non sostituiscono consulenza fiscale, legale o finanziaria ufficiale; la busta paga reale dipende da CCNL, carichi familiari, scaglioni regionali e fringe benefit.",
+    "share": "Condividi",
+    "shareCopied": "Link copiato.",
+    "shareFailed": "Impossibile condividere o copiare il link.",
+    "moreApps": "Altre app di TaiOne ↗",
+    "moreAppsAria": "Altre app di TaiOne (apre in una nuova scheda)",
+    "pastTitle": "Storico versioni",
+    "pastCurrent": "Versione attuale",
+    "pastHint": "Apri una versione precedente in una nuova scheda con impostazioni separate, oppure scarica il file HTML. La versione attuale resta invariata.",
+    "openPast": "Apri",
+    "savePast": "Scarica",
+    "pastAll": "Mostra tutte le versioni",
+    "pastLoading": "Caricamento…",
+    "pastEmpty": "Nessuna versione precedente disponibile.",
+    "pastUnavailable": "Connettiti a internet e riapri lo storico per riprovare.",
+    "installApple": "In Safari, tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮ e scegli Installa o Aggiungi a schermata Home. Segui le istruzioni.",
+    "download": "Scarica HTML offline",
+    "browserUpdates": "Il browser controlla gli aggiornamenti all’apertura della pagina.",
+    "updates": "Per aggiornare l’app installata, premi «Verifica aggiornamenti e installa». La nuova versione sarà attiva al prossimo avvio.",
+    "downloadHelp": "Salva la versione attuale come file HTML offline. Non aggiorna l’app installata; riscarica il file per una nuova versione.",
+    "fixedVersion": "Il file HTML non si aggiorna da solo, nemmeno online. Riscaricalo per ottenere una versione più recente.",
+    "author": "TaiOne richiama «Taiwan». Se questi piccoli strumenti ti semplificano la giornata, spero ti facciano apprezzare un po’ di più Taiwan.",
+    "feedback": "Segnala un problema / suggerimento / richiesta",
+    "checkUpdate": "Verifica aggiornamenti e installa",
+    "checking": "Controllo…",
+    "latest": "Sei già all’ultima versione.",
+    "updated": "Aggiornamento salvato. Verrà applicato al prossimo avvio.",
+    "updateFailed": "Aggiornamento non riuscito. Riprova quando sei online.",
+    "summaryTemplate": "RAL → Netto Italia ({year}, {m} mensilità)\nRAL: {ral} · INPS (9,19%): {inps}\nIRPEF netta: {irpef} · Addizionali: {add}\nNetto annuo: {netAnnual}\nNetto mensile: {netMonthly} / mese"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Italian RAL -> Netto calculation engine (2025-2026 IRPEF, INPS 9.19%, Art. 13 TUIR, Cuneo Fiscale, Addizionali).
+const INPS_RATE = 0.0919;
+
+const REGION_PRESETS = Object.freeze({
+  avg: { id: 'avg', regionalRate: 1.73, municipalRate: 0.80 },
+  lombardia: { id: 'lombardia', regionalRate: 1.73, municipalRate: 0.80 },
+  lazio: { id: 'lazio', regionalRate: 3.33, municipalRate: 0.90 },
+  emilia: { id: 'emilia', regionalRate: 2.03, municipalRate: 0.80 },
+  veneto: { id: 'veneto', regionalRate: 1.23, municipalRate: 0.80 },
+  piemonte: { id: 'piemonte', regionalRate: 2.13, municipalRate: 0.80 },
+  toscana: { id: 'toscana', regionalRate: 1.62, municipalRate: 0.20 },
+  campania: { id: 'campania', regionalRate: 3.33, municipalRate: 0.90 },
+  custom: { id: 'custom', regionalRate: 1.73, municipalRate: 0.80 }
+});
+
+function round2(n) {
+  return Math.round((Number(n) || 0) * 100) / 100;
+}
+
+function clamp(value, min, max, fallback) {
+  const num = Number(value);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(min, num));
+}
+
+function normalizeConfig(raw = {}) {
+  const region = Object.hasOwn(REGION_PRESETS, raw.region) ? raw.region : 'avg';
+  const preset = REGION_PRESETS[region];
+  return {
+    schemaVersion: 1,
+    ral: Math.round(clamp(raw.ral, 0, 500000, 35000)),
+    mensilita: Number(raw.mensilita) === 14 ? 14 : 13,
+    taxYear: raw.taxYear === '2026' ? '2026' : '2025',
+    useCuneo: raw.useCuneo !== false,
+    region,
+    regionalRate: round2(clamp(raw.regionalRate, 0, 5, preset.regionalRate)),
+    municipalRate: round2(clamp(raw.municipalRate, 0, 2, preset.municipalRate))
+  };
+}
+
+// 3-tier IRPEF: 23% up to €28k, 35% (2025) or 33% (2026) €28k-€50k, 43% above €50k.
+function computeIrpefLorda(taxable, taxYear = '2025') {
+  const r = Math.max(0, taxable);
+  const midRate = taxYear === '2026' ? 0.33 : 0.35;
+  const tier1 = Math.min(r, 28000) * 0.23;
+  const tier2 = r > 28000 ? (Math.min(r, 50000) - 28000) * midRate : 0;
+  const tier3 = r > 50000 ? (r - 50000) * 0.43 : 0;
+  return {
+    tier1: round2(tier1),
+    tier2: round2(tier2),
+    tier3: round2(tier3),
+    total: round2(tier1 + tier2 + tier3),
+    midRate
+  };
+}
+
+// Art. 13 TUIR full-year (365 days) employee tax credit + €65 supplementary band (€25k-€35k).
+function computeDetrazioneDipendente(taxable) {
+  const r = Math.max(0, taxable);
+  if (r <= 0 || r > 50000) return 0;
+  let base = 0;
+  if (r <= 15000) {
+    base = 1955;
+  } else if (r <= 28000) {
+    base = 1910 + 1190 * ((28000 - r) / 13000);
+  } else {
+    base = 1910 * ((50000 - r) / 22000);
+  }
+  const extra65 = r > 25000 && r <= 35000 ? 65 : 0;
+  return round2(base + extra65);
+}
+
+// Legge di Bilancio 2025/2026 fiscal wedge:
+// - Up to €20k taxable: tax-free bonus (7.1% <=8.5k, 5.3% <=15k, 4.8% <=20k)
+// - €20,001 to €40k taxable: extra tax credit (€1,000 <=32k, linear taper 32k-40k)
+function computeCuneoFiscale(taxable, enabled = true) {
+  const r = Math.max(0, taxable);
+  if (!enabled || r <= 0 || r > 40000) return { bonus: 0, extraDetrazione: 0 };
+  if (r <= 8500) return { bonus: round2(r * 0.071), extraDetrazione: 0 };
+  if (r <= 15000) return { bonus: round2(r * 0.053), extraDetrazione: 0 };
+  if (r <= 20000) return { bonus: round2(r * 0.048), extraDetrazione: 0 };
+  if (r <= 32000) return { bonus: 0, extraDetrazione: 1000 };
+  return { bonus: 0, extraDetrazione: round2(1000 * ((40000 - r) / 8000)) };
+}
+
+function calculateRalToNetto(rawConfig = {}) {
+  const cfg = normalizeConfig(rawConfig);
+  const ral = cfg.ral;
+  const inps = round2(ral * INPS_RATE);
+  const taxable = round2(Math.max(0, ral - inps));
+  const irpef = computeIrpefLorda(taxable, cfg.taxYear);
+  const detrazioneBase = computeDetrazioneDipendente(taxable);
+  const cuneo = computeCuneoFiscale(taxable, cfg.useCuneo);
+  const totalDetrazioneCap = round2(detrazioneBase + cuneo.extraDetrazione);
+  const appliedDetrazione = round2(Math.min(irpef.total, totalDetrazioneCap));
+  const irpefNetta = round2(Math.max(0, irpef.total - appliedDetrazione));
+
+  // Regional and municipal addizionali apply when net IRPEF > 0.
+  const addizionaleRegionale = irpefNetta > 0 ? round2(taxable * (cfg.regionalRate / 100)) : 0;
+  const addizionaleComunale = irpefNetta > 0 ? round2(taxable * (cfg.municipalRate / 100)) : 0;
+  const totalAddizionali = round2(addizionaleRegionale + addizionaleComunale);
+  const totalTaxes = round2(irpefNetta + totalAddizionali);
+
+  const annualNet = round2(Math.max(0, ral - inps - totalTaxes + cuneo.bonus));
+  const monthlyNet = round2(annualNet / cfg.mensilita);
+  const monthlyGross = round2(ral / cfg.mensilita);
+  const totalDeduction = round2(Math.max(0, ral - annualNet));
+  const effectiveRate = ral > 0 ? round2((totalDeduction / ral) * 100) : 0;
+  const netRatio = ral > 0 ? round2((annualNet / ral) * 100) : 0;
+
+  return {
+    config: cfg,
+    ral,
+    inps,
+    taxable,
+    irpefLorda: irpef.total,
+    irpefMidRate: irpef.midRate,
+    detrazioneBase,
+    cuneoExtraDetrazione: cuneo.extraDetrazione,
+    cuneoBonus: cuneo.bonus,
+    appliedDetrazione,
+    irpefNetta,
+    addizionaleRegionale,
+    addizionaleComunale,
+    totalAddizionali,
+    totalTaxes,
+    annualNet,
+    monthlyNet,
+    monthlyGross,
+    totalDeduction,
+    effectiveRate,
+    netRatio
+  };
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    INPS_RATE,
+    REGION_PRESETS,
+    normalizeConfig,
+    computeIrpefLorda,
+    computeDetrazioneDipendente,
+    computeCuneoFiscale,
+    calculateRalToNetto
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'it-ral-netto.language';
+const stateKey = 'it-ral-netto.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  ral: 35000,
+  mensilita: 13,
+  taxYear: '2025',
+  useCuneo: true,
+  region: 'avg',
+  regionalRate: 1.73,
+  municipalRate: 0.80
+});
+
+const REGION_KEYS = [
+  ['avg', 'regionAvg'],
+  ['lombardia', 'regionLombardia'],
+  ['lazio', 'regionLazio'],
+  ['emilia', 'regionEmilia'],
+  ['veneto', 'regionVeneto'],
+  ['piemonte', 'regionPiemonte'],
+  ['toscana', 'regionToscana'],
+  ['campania', 'regionCampania'],
+  ['custom', 'regionCustom']
+];
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+const regionSelect = el('regionSelect');
+for (const [key] of REGION_KEYS) regionSelect.add(new Option(key, key));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatEuro(amount, signed = false) {
+  const rounded = Math.round(amount);
+  const abs = Math.abs(rounded).toLocaleString('en-US');
+  if (signed && rounded > 0) return '+€' + abs;
+  if (rounded < 0) return '−€' + abs;
+  return '€' + abs;
+}
+
+function formatNegEuro(amount) {
+  const rounded = Math.round(Math.abs(amount));
+  if (rounded === 0) return '€0';
+  return '−€' + rounded.toLocaleString('en-US');
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (let i = 0; i < REGION_KEYS.length; i++) {
+    const [, msgKey] = REGION_KEYS[i];
+    regionSelect.options[i].textContent = t[msgKey];
+  }
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'it-ral-netto', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+function svgEl(tag, attrs = {}) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  return node;
+}
+
+function renderSplitBar(res) {
+  const svg = el('splitSvg');
+  if (!svg) return;
+  const W = 600;
+  const H = 28;
+  const total = Math.max(1, res.annualNet + res.totalTaxes + res.inps);
+  const wNet = (res.annualNet / total) * W;
+  const wTax = (res.totalTaxes / total) * W;
+  const wInps = Math.max(0, W - wNet - wTax);
+  svg.replaceChildren(
+    svgEl('rect', { x: 0, y: 0, width: wNet.toFixed(1), height: H, fill: '#2f5746' }),
+    svgEl('rect', { x: wNet.toFixed(1), y: 0, width: wTax.toFixed(1), height: H, fill: '#7d6b4f' }),
+    svgEl('rect', { x: (wNet + wTax).toFixed(1), y: 0, width: wInps.toFixed(1), height: H, fill: '#b46a52' })
+  );
+}
+
+function render() {
+  const t = messages[currentLang()];
+  const res = calculateRalToNetto(state);
+  state = res.config;
+
+  el('monthlyNetValue').textContent = formatEuro(res.monthlyNet);
+  el('monthlySub').textContent = t.monthlySub.replace('{m}', String(state.mensilita));
+  el('ratioPill').textContent = res.netRatio.toFixed(1) + t.netRatioSuffix;
+  el('annualNetValue').textContent = formatEuro(res.annualNet);
+  el('effectiveRateValue').textContent = res.effectiveRate.toFixed(1) + '%';
+  el('monthlyGrossText').textContent = t.monthlyGrossSub.replace('{val}', formatEuro(res.monthlyGross));
+
+  const ralInput = el('ralInput');
+  if (document.activeElement !== ralInput) ralInput.value = String(state.ral);
+  el('ralRange').value = String(Math.min(120000, Math.max(10000, state.ral)));
+
+  regionSelect.value = state.region;
+  const regInput = el('regRateInput');
+  const munInput = el('munRateInput');
+  if (document.activeElement !== regInput) regInput.value = state.regionalRate.toFixed(2);
+  if (document.activeElement !== munInput) munInput.value = state.municipalRate.toFixed(2);
+
+  for (const btn of document.querySelectorAll('.pill-sm[data-ral]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.ral) === state.ral));
+  }
+  for (const btn of document.querySelectorAll('.mode-btn[data-mens]')) {
+    btn.setAttribute('aria-pressed', String(Number(btn.dataset.mens) === state.mensilita));
+  }
+  for (const btn of document.querySelectorAll('.rule-btn[data-tax-year]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.taxYear === state.taxYear));
+  }
+  for (const btn of document.querySelectorAll('.rule-btn[data-cuneo]')) {
+    btn.setAttribute('aria-pressed', String((btn.dataset.cuneo === 'on') === state.useCuneo));
+  }
+
+  el('labelIrpefGross').textContent = state.taxYear === '2026' ? t.rowIrpefGross2026 : t.rowIrpefGross2025;
+  el('valRal').textContent = formatEuro(res.ral);
+  el('valInps').textContent = formatNegEuro(res.inps);
+  el('valTaxable').textContent = formatEuro(res.taxable);
+  el('valIrpefGross').textContent = formatEuro(res.irpefLorda);
+  el('valDetrazioni').textContent = formatNegEuro(res.appliedDetrazione);
+
+  const bonusRow = el('cuneoBonusRow');
+  bonusRow.hidden = res.cuneoBonus <= 0;
+  el('valCuneoBonus').textContent = formatEuro(res.cuneoBonus, true);
+
+  el('valIrpefNet').textContent = formatNegEuro(res.irpefNetta);
+  el('valAddizionali').textContent = formatNegEuro(res.totalAddizionali);
+  el('valNetAnnual').textContent = formatEuro(res.annualNet);
+
+  renderSplitBar(res);
+}
+
+function updateState(patch) {
+  state = normalizeConfig({ ...state, ...patch });
+  saveState();
+  render();
+}
+
+el('ralDown').onclick = () => updateState({ ral: Math.max(0, state.ral - 1000) });
+el('ralUp').onclick = () => updateState({ ral: Math.min(500000, state.ral + 1000) });
+
+el('ralInput').oninput = e => {
+  const val = Number(e.target.value);
+  if (Number.isFinite(val) && val >= 0) updateState({ ral: val });
+};
+
+el('ralRange').oninput = e => {
+  updateState({ ral: Number(e.target.value) });
+};
+
+for (const btn of document.querySelectorAll('.pill-sm[data-ral]')) {
+  btn.onclick = () => updateState({ ral: Number(btn.dataset.ral) });
+}
+
+for (const btn of document.querySelectorAll('.mode-btn[data-mens]')) {
+  btn.onclick = () => updateState({ mensilita: Number(btn.dataset.mens) });
+}
+
+regionSelect.onchange = e => {
+  const key = e.target.value;
+  const preset = REGION_PRESETS[key] || REGION_PRESETS.avg;
+  if (key === 'custom') {
+    updateState({ region: 'custom' });
+  } else {
+    updateState({
+      region: key,
+      regionalRate: preset.regionalRate,
+      municipalRate: preset.municipalRate
+    });
+  }
+};
+
+el('regRateInput').oninput = e => {
+  const val = Number(e.target.value);
+  if (Number.isFinite(val) && val >= 0) updateState({ region: 'custom', regionalRate: val });
+};
+
+el('munRateInput').oninput = e => {
+  const val = Number(e.target.value);
+  if (Number.isFinite(val) && val >= 0) updateState({ region: 'custom', municipalRate: val });
+};
+
+for (const btn of document.querySelectorAll('.rule-btn[data-tax-year]')) {
+  btn.onclick = () => updateState({ taxYear: btn.dataset.taxYear });
+}
+
+for (const btn of document.querySelectorAll('.rule-btn[data-cuneo]')) {
+  btn.onclick = () => updateState({ useCuneo: btn.dataset.cuneo === 'on' });
+}
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  const res = calculateRalToNetto(state);
+  const text = t.summaryTemplate
+    .replace('{year}', state.taxYear)
+    .replace('{m}', String(state.mensilita))
+    .replace('{ral}', formatEuro(res.ral))
+    .replace('{inps}', formatEuro(res.inps))
+    .replace('{irpef}', formatEuro(res.irpefNetta))
+    .replace('{add}', formatEuro(res.totalAddizionali))
+    .replace('{netAnnual}', formatEuro(res.annualNet))
+    .replace('{netMonthly}', formatEuro(res.monthlyNet));
+
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(text);
+      showToast(t.copied);
+      return;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? t.copied : t.copyFallback);
+  } catch {
+    showToast(t.copyFallback);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  const t = messages[currentLang()];
+  lastUndoSnapshot = { ...state };
+  updateState(DEFAULT_STATE);
+  showToast(t.resetDone, { canUndo: true, durationMs: 3600 });
+};
+
+if (undoBtn) {
+  undoBtn.onclick = () => {
+    if (!lastUndoSnapshot) return;
+    const snap = lastUndoSnapshot;
+    lastUndoSnapshot = null;
+    updateState(snap);
+    toast.classList.remove('show', 'has-action');
+    undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  };
+}
+
+translate();
+</script>
+</body>
+</html>

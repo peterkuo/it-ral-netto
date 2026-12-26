@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="IT RAL to Netto Salary — Italian gross-to-net salary calculator across 13 or 14 monthly payments with INPS 9.19%, 3-tier IRPEF, detrazioni lavoro dipendente, and regional/municipal addizionali.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="IT RAL to Netto Salary">
+  <meta property="og:description" content="Calculate Italian net monthly and annual salary from RAL across 13 or 14 payments offline.">
+  <title>IT RAL to Netto Salary</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">IT RAL to Netto</strong>
+          <span class="region-badge" data-text="regionBadge">IT Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated monthly net</span>
+        <span id="ratioPill" class="status-pill" dir="ltr">73.9% net</span>
+      </div>
+      <div class="hero-metric">
+        <output id="monthlyNetValue" dir="ltr">€0</output>
+        <span id="monthlySub" class="sub-metric" dir="ltr">/ mo (×13)</span>
+      </div>
+      <div class="hero-foot">
+        <span class="muted" data-text="annualNetLabel">Annual net</span>
+        <strong id="annualNetValue" class="num" dir="ltr">€0</strong>
+      </div>
+      <div class="hero-foot secondary-foot">
+        <span class="muted" data-text="effectiveTaxLabel">Total deductions</span>
+        <strong id="effectiveRateValue" class="num" dir="ltr">0.0%</strong>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <div class="field-head">
+          <label for="ralInput" class="label" data-text="ralLabel">Annual gross salary (RAL)</label>
+          <span id="monthlyGrossText" class="muted num" dir="ltr">€2,692 / mo</span>
+        </div>
+        <div class="stepper">
+          <button id="ralDown" type="button" aria-label="−1000">−1k</button>
+          <input id="ralInput" type="number" inputmode="numeric" min="0" max="500000" step="500" value="35000">
+          <button id="ralUp" type="button" aria-label="+1000">+1k</button>
+        </div>
+        <input id="ralRange" type="range" min="10000" max="120000" step="500" value="35000" aria-label="RAL slider">
+        <div class="preset-row" role="group" aria-label="RAL presets">
+          <button type="button" class="pill-sm" data-ral="25000">€25k</button>
+          <button type="button" class="pill-sm" data-ral="35000">€35k</button>
+          <button type="button" class="pill-sm" data-ral="45000">€45k</button>
+          <button type="button" class="pill-sm" data-ral="60000">€60k</button>
+        </div>
+      </div>
+
+      <div class="split-controls">
+        <div class="field">
+          <span class="label" data-text="mensilitaLabel">Monthly payments</span>
+          <div class="mode-row" role="group">
+            <button type="button" class="mode-btn" data-mens="13" data-text="mens13">13 payments</button>
+            <button type="button" class="mode-btn" data-mens="14" data-text="mens14">14 payments</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="regionSelect" class="label" data-text="regionLabel">Addizionali (Region / City)</label>
+          <select id="regionSelect"></select>
+        </div>
+      </div>
+
+      <div class="rate-grid">
+        <div class="field">
+          <label for="regRateInput" class="label" data-text="regRateLabel">Regional (%)</label>
+          <input id="regRateInput" type="number" inputmode="decimal" min="0" max="5" step="0.01" value="1.73">
+        </div>
+        <div class="field">
+          <label for="munRateInput" class="label" data-text="munRateLabel">Municipal (%)</label>
+          <input id="munRateInput" type="number" inputmode="decimal" min="0" max="2" step="0.01" value="0.80">
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="breakdownTitle">Salary Breakdown</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="legendNet">Net</span></span>
+          <span class="leg-item"><i class="swatch swatch-irpef"></i><span data-text="legendTax">IRPEF + Add.</span></span>
+          <span class="leg-item"><i class="swatch swatch-inps"></i><span data-text="legendInps">INPS</span></span>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <svg id="splitSvg" viewBox="0 0 600 28" role="img" aria-label="RAL split bar"></svg>
+      </div>
+
+      <dl class="ledger">
+        <div class="ledger-row">
+          <dt data-text="rowRal">Gross annual salary (RAL)</dt>
+          <dd id="valRal" class="num" dir="ltr">€0</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="rowInps">INPS contribution (9.19%)</dt>
+          <dd id="valInps" class="num" dir="ltr">−€0</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="rowTaxable">IRPEF taxable base</dt>
+          <dd id="valTaxable" class="num" dir="ltr">€0</dd>
+        </div>
+        <div class="ledger-row">
+          <dt id="labelIrpefGross">Gross IRPEF (23%/35%/43%)</dt>
+          <dd id="valIrpefGross" class="num" dir="ltr">€0</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="rowDetrazioni">Employee tax credits (Art. 13 + Wedge)</dt>
+          <dd id="valDetrazioni" class="num accent-text" dir="ltr">−€0</dd>
+        </div>
+        <div class="ledger-row" id="cuneoBonusRow" hidden>
+          <dt data-text="rowCuneoBonus">Tax-free fiscal wedge bonus (≤€20k)</dt>
+          <dd id="valCuneoBonus" class="num accent-text" dir="ltr">+€0</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="rowIrpefNet">Net IRPEF</dt>
+          <dd id="valIrpefNet" class="num" dir="ltr">−€0</dd>
+        </div>
+        <div class="ledger-row">
+          <dt data-text="rowAddizionali">Regional + Municipal addizionali</dt>
+          <dd id="valAddizionali" class="num" dir="ltr">−€0</dd>
+        </div>
+        <div class="ledger-row ledger-total">
+          <dt data-text="rowNetAnnual">Estimated net annual</dt>
+          <dd id="valNetAnnual" class="num accent-text" dir="ltr">€0</dd>
+        </div>
+      </dl>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="taxYearHeading">IRPEF Bracket Model</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-tax-year="2025" data-text="taxYear2025">2025 Model (23% / 35% / 43%)</button>
+        <button type="button" class="rule-btn" data-tax-year="2026" data-text="taxYear2026">2026 Legge di Bilancio (23% / 33% / 43%)</button>
+      </div>
+      <h3 data-text="cuneoHeading">Fiscal Wedge Relief (2025–2026)</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-cuneo="on" data-text="cuneoOn">Include Cuneo Fiscale (≤€40k)</button>
+        <button type="button" class="rule-btn" data-cuneo="off" data-text="cuneoOff">Standard TUIR only (no wedge relief)</button>
+      </div>
+      <p data-text="modelSources"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="it-ral-netto.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=it-ral-netto&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
