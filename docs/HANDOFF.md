@@ -44,3 +44,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs it-ral-netto
 ## 已知限制與下一步
 - **待 GH 發布員接手**：統一建立 `peterkuo/it-ral-netto` 遠端倉、推送 `main`、啟用 Pages（`main` `/`）、驗收正式站並投遞 `directory-queue`（帶 `data-region="IT"` 與 `Beta`）。
 - 轉正（移除 `Beta`）前須補齊 18 語系 UI 翻譯與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T23:53:40.800Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/it-ral-netto（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/it-ral-netto/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs it-ral-netto --sync --queue` 投遞至 `webApps` 待合批收錄。
