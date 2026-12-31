@@ -1,4 +1,4 @@
-// Custom minimalist stacked-bar & ledger icon for it-ral-netto (#f5f3ec & #d9a441 on #2f5746 sage).
+// Switzerland Parcel Import VAT & Customs emblem icon generator (180, 192, 512 PNG)
 import { deflateSync, crc32 } from 'node:zlib';
 import { mkdirSync, writeFileSync } from 'node:fs';
 
@@ -7,43 +7,26 @@ function number(n) {
   b.writeUInt32BE(n);
   return b;
 }
-
 function chunk(type, data) {
   const input = Buffer.concat([Buffer.from(type), data]);
   return Buffer.concat([number(data.length), input, number(crc32(input))]);
 }
 
-function inRoundRect(px, py, x, y, w, h, r) {
-  const cx = Math.max(x + r, Math.min(x + w - r, px));
-  const cy = Math.max(y + r, Math.min(y + h - r, py));
-  if (px >= x + r && px <= x + w - r && py >= y && py <= y + h) return true;
-  if (py >= y + r && py <= y + h - r && px >= x && px <= x + w) return true;
-  return Math.hypot(px - cx, py - cy) <= r;
-}
-
 mkdirSync('icons', { recursive: true });
 for (const n of [180, 192, 512]) {
   const data = Buffer.alloc((n * 3 + 1) * n);
-  const pad = n * 0.16;
-  const w = n - pad * 2;
-  const r = n * 0.04;
   for (let y = 0; y < n; y++) {
     for (let x = 0; x < n; x++) {
-      const u = x + 0.5;
-      const v = y + 0.5;
-      let color = 0x2f5746;
-      // Top horizontal split bar (Net vs Tax/INPS)
-      if (inRoundRect(u, v, pad, n * 0.24, w * 0.64, n * 0.12, r)) {
-        color = 0xf5f3ec;
-      } else if (inRoundRect(u, v, pad + w * 0.68, n * 0.24, w * 0.32, n * 0.12, r)) {
-        color = 0xd9a441;
-      } else if (inRoundRect(u, v, pad, n * 0.46, w * 0.84, n * 0.08, r * 0.7)) {
-        color = 0xe6eee9;
-      } else if (inRoundRect(u, v, pad, n * 0.62, w * 0.54, n * 0.08, r * 0.7)) {
-        color = 0xe6eee9;
-      } else if (inRoundRect(u, v, pad, n * 0.76, w * 0.70, n * 0.06, r * 0.6)) {
-        color = 0xf5f3ec;
-      }
+      const nx = (x + 0.5) / n - 0.5;
+      const ny = (y + 0.5) / n - 0.5;
+      const adx = Math.abs(nx);
+      const ady = Math.abs(ny);
+      const inCross = (adx <= 0.085 && ady <= 0.25) || (ady <= 0.085 && adx <= 0.25);
+      const isHex = adx <= 0.34 && ady <= 0.38 && (adx * 0.58 + ady <= 0.49);
+      const isInner = adx <= 0.29 && ady <= 0.33 && (adx * 0.58 + ady <= 0.42);
+      let color = 0xb81d24; // Swiss Red background
+      if (isHex && !isInner) color = 0xf6f4ef; // warm ivory parcel hexagon frame
+      else if (inCross) color = 0xffffff; // crisp Swiss cross inside parcel
       data.writeUIntBE(color, y * (n * 3 + 1) + 1 + x * 3, 3);
     }
   }

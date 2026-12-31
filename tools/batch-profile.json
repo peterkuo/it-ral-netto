@@ -1,0 +1,74 @@
+{
+  "version": "1.2.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "IT-RAL-AMOUNT: Strict non-negative EUR RAL parser (0.00..500000.00, 2 decimal places / cents, ungrouped, unsigned)",
+      "regional": true
+    },
+    "annualRalField": {
+      "kind": "field",
+      "basis": "Annual gross RAL in EUR (0.00..500000.00, ungrouped, <=2dp)",
+      "regional": true
+    },
+    "inpsRateField": {
+      "kind": "field",
+      "basis": "Employee INPS rate in % (0.00..15.00, <=2dp)",
+      "regional": true
+    },
+    "taxYearField": {
+      "kind": "field",
+      "basis": "IRPEF tax year model enum (2026 / 2025)",
+      "regional": true
+    },
+    "mensilitaField": {
+      "kind": "field",
+      "basis": "Annual monthly installments enum (13 / 14)",
+      "regional": true
+    },
+    "cuneoField": {
+      "kind": "field",
+      "basis": "Cuneo Fiscale toggle enum (on / off)",
+      "regional": true
+    },
+    "regionField": {
+      "kind": "field",
+      "basis": "Regional & municipal addizionali preset enum",
+      "regional": true
+    },
+    "irpef28kBracket": {
+      "kind": "boundary",
+      "basis": "At default 9.19% INPS, RAL EUR 30,833.61 yields exact EUR 28,000.00 imponibile (0 tier-2 IRPEF); EUR 30,833.63 yields EUR 28,000.02 imponibile -> 1 cent at 33%",
+      "regional": true
+    },
+    "irpef50kBracket": {
+      "kind": "boundary",
+      "basis": "At default 9.19% INPS, RAL EUR 55,060.01 yields exact EUR 50,000.00 imponibile (0 tier-3 IRPEF); EUR 55,060.04 yields EUR 50,000.02 imponibile -> 1 cent at 43%",
+      "regional": true
+    },
+    "cuneo20kSwitch": {
+      "kind": "boundary",
+      "basis": "At default 9.19% INPS, RAL EUR 22,024.01 yields exact EUR 20,000.00 imponibile (bonus zone, 0 extra credit); EUR 22,024.02 yields EUR 20,000.01 -> EUR 1,000.00 extra credit",
+      "regional": true
+    }
+  }
+}

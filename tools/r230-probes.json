@@ -1,0 +1,259 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "35,000.00",
+      null
+    ],
+    "min": "0",
+    "max": "50000000",
+    "extra": [
+      [
+        "28000",
+        2800000
+      ],
+      [
+        "35000.00",
+        3500000
+      ],
+      [
+        "40000.00",
+        4000000
+      ],
+      [
+        "50000.50",
+        5000050
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "35000.123",
+        null
+      ]
+    ],
+    "basis": "IT-RAL-AMOUNT: Strict non-negative EUR RAL parser (0.00..500000.00, 2 decimal places / cents, ungrouped, unsigned)"
+  },
+  "fields": {
+    "annualRalField": {
+      "field": "annualRalEur",
+      "outputId": "inpsEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "40000.00",
+        367600
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "500000.01",
+          null
+        ],
+        [
+          "35,000.00",
+          null
+        ],
+        [
+          "35000.123",
+          null
+        ]
+      ],
+      "basis": "Annual gross RAL in EUR (0.00..500000.00, ungrouped, <=2dp)"
+    },
+    "inpsRateField": {
+      "field": "inpsEmployeeRatePct",
+      "outputId": "inpsEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "9.19",
+        321650
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-0.01",
+          null
+        ],
+        [
+          "15.01",
+          null
+        ],
+        [
+          "9.195",
+          null
+        ]
+      ],
+      "basis": "Employee INPS rate in % (0.00..15.00, <=2dp)"
+    },
+    "taxYearField": {
+      "field": "taxYear",
+      "outputId": "irpefMidRatePct",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "2026",
+        33
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "2024",
+          null
+        ],
+        [
+          "2027",
+          null
+        ]
+      ],
+      "basis": "IRPEF tax year model enum (2026 / 2025)"
+    },
+    "mensilitaField": {
+      "field": "mensilita",
+      "outputId": "monthlyGrossEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "14",
+        250000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "12",
+          null
+        ],
+        [
+          "15",
+          null
+        ]
+      ],
+      "basis": "Annual monthly installments enum (13 / 14)"
+    },
+    "cuneoField": {
+      "field": "cuneoFiscale",
+      "outputId": "cuneoExtraDetrazioneEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "off",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "true",
+          null
+        ],
+        [
+          "auto",
+          null
+        ]
+      ],
+      "basis": "Cuneo Fiscale toggle enum (on / off)"
+    },
+    "regionField": {
+      "field": "regionPreset",
+      "outputId": "totalAddizionaliEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "none",
+        0
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "sicilia",
+          null
+        ],
+        [
+          "custom",
+          null
+        ]
+      ],
+      "basis": "Regional & municipal addizionali preset enum"
+    }
+  },
+  "boundaries": {
+    "irpef28kBracket": {
+      "field": "annualRalEur",
+      "outputId": "irpefTier2Eur",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "30833.60",
+        0
+      ],
+      "at": [
+        "30833.61",
+        0
+      ],
+      "after": [
+        "30833.63",
+        1
+      ],
+      "basis": "At default 9.19% INPS, RAL EUR 30,833.61 yields exact EUR 28,000.00 imponibile (0 tier-2 IRPEF); EUR 30,833.63 yields EUR 28,000.02 imponibile -> 1 cent at 33%"
+    },
+    "irpef50kBracket": {
+      "field": "annualRalEur",
+      "outputId": "irpefTier3Eur",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "55060.00",
+        0
+      ],
+      "at": [
+        "55060.01",
+        0
+      ],
+      "after": [
+        "55060.04",
+        1
+      ],
+      "basis": "At default 9.19% INPS, RAL EUR 55,060.01 yields exact EUR 50,000.00 imponibile (0 tier-3 IRPEF); EUR 55,060.04 yields EUR 50,000.02 imponibile -> 1 cent at 43%"
+    },
+    "cuneo20kSwitch": {
+      "field": "annualRalEur",
+      "outputId": "cuneoExtraDetrazioneEur",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "22024.00",
+        0
+      ],
+      "at": [
+        "22024.01",
+        0
+      ],
+      "after": [
+        "22024.02",
+        100000
+      ],
+      "basis": "At default 9.19% INPS, RAL EUR 22,024.01 yields exact EUR 20,000.00 imponibile (bonus zone, 0 extra credit); EUR 22,024.02 yields EUR 20,000.01 -> EUR 1,000.00 extra credit"
+    }
+  }
+}

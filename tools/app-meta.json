@@ -1,0 +1,72 @@
+{
+  "slug": "it-ral-netto",
+  "region": "IT",
+  "modelFamily": "M1",
+  "defaultLang": "it",
+  "themeColor": "#15803d",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "Italy RAL to Net Salary (2026)",
+  "displayNameZh": "義大利 RAL→Netto 薪資實領（2026）",
+  "shortName": "IT RAL to Netto",
+  "descriptionEn": "Calculate 2026 Italian net monthly and annual salary from RAL offline: 2026 3-tier IRPEF (23%/33%/43%), 9.19% INPS employee contribution, Art. 13 TUIR tax credits, Cuneo Fiscale relief, regional/municipal addizionali, and 13/14 mensilità.",
+  "langs": ["it", "en", "zh-TW"],
+  "presets": {
+    "ral25k": {
+      "annualRalEur": "25000.00",
+      "inpsEmployeeRatePct": "9.19",
+      "taxYear": "2026",
+      "mensilita": "13",
+      "cuneoFiscale": "on",
+      "regionPreset": "avg"
+    },
+    "ral35k": {
+      "annualRalEur": "35000.00",
+      "inpsEmployeeRatePct": "9.19",
+      "taxYear": "2026",
+      "mensilita": "13",
+      "cuneoFiscale": "on",
+      "regionPreset": "avg"
+    },
+    "ral45k": {
+      "annualRalEur": "45000.00",
+      "inpsEmployeeRatePct": "9.19",
+      "taxYear": "2026",
+      "mensilita": "14",
+      "cuneoFiscale": "on",
+      "regionPreset": "lombardia"
+    },
+    "ral60k": {
+      "annualRalEur": "60000.00",
+      "inpsEmployeeRatePct": "9.19",
+      "taxYear": "2026",
+      "mensilita": "13",
+      "cuneoFiscale": "on",
+      "regionPreset": "lazio"
+    }
+  },
+  "directoryNames": {
+    "en": "Italy RAL to Net Salary",
+    "zh-TW": "義大利 RAL→Netto 薪資實領",
+    "zh-CN": "意大利 RAL→Netto 税后工资",
+    "ja": "イタリア手取り給与計算 (RAL→Netto)",
+    "ko": "이탈리아 실수령액 계산기 (RAL)",
+    "es": "Salario Neto Italia (RAL a Netto)",
+    "pt": "Salário Líquido Itália (RAL)",
+    "fr": "Salaire Net Italie (RAL→Netto)",
+    "de": "Nettogehalt Italien (RAL-Rechner)",
+    "it": "Calcolo Stipendio Netto (RAL Italia)",
+    "ru": "Зарплата нетто в Италии (RAL)",
+    "tr": "İtalya Net Maaş Hesaplayıcı (RAL)",
+    "ar": "حاسبة صافي الراتب (إيطاليا RAL)",
+    "hi": "इटली नेट वेतन कैलकुलेटर (RAL)",
+    "bn": "ইতালি নিট বেতন ক্যালकुलेটর (RAL)",
+    "id": "Kalkulator Gaji Bersih Italia (RAL)",
+    "vi": "Tính lương thực nhận Ý (RAL)",
+    "th": "คำนวณเงินเดือนสุทธิอิตาลี (RAL)"
+  },
+  "lawScopeZh": "義大利 2026 預算法（Legge di Bilancio 2026）RAL 轉 Netto 薪資實領試算（IRPEF 三級累進 23%／33%／43%、勞工 INPS 9.19%、Art. 13 TUIR 受僱減免、Cuneo Fiscale 稅楔減免、大區／市鎮附加稅與 13／14 個月薪）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "義大利 2026 RAL→Netto 薪資實領（IRPEF 23%/33%/43%、INPS 9.19%、Cuneo Fiscale、13/14 薪）即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（月實領、年實領、總扣繳率）與完整明細",
+  "phoneReasonZh": "行動裝置快速試算義大利 2026 RAL 稅後實領月薪與 2026 IRPEF 33% 減稅效果",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 IRPEF 三級稅率、INPS 9.19%、Art. 13 與 Cuneo Fiscale 明細及 A4 列印存檔"
+}

@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "it-ral-netto",
+  "defaultLang": "it",
+  "accent": "#15803d",
+  "accentSoft": "#f0fdf4",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "092a81bfd7cf97ea73b6a84fe7da8d609b5f9d53705f3560ce3c88862821b4e1",
+    "site.js": "0d025ec3f95e08ca37c87a58ed6ac53ce5555ef49ca4a663564bcffdefab0940",
+    "download.js": "49d952417802b7b7e4998d45a52aa8f8b2ef01994c20103fe7c39bf165173b04",
+    "style.css": "6dc47ba2900f919a922f54e076063c4ced81728705e352092bdb1be36ae33448"
+  }
+}

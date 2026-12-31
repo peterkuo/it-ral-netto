@@ -1,0 +1,1234 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "it-ral-netto",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "35,000.00",
+        null
+      ],
+      "min": "0",
+      "max": "50000000",
+      "extra": [
+        [
+          "28000",
+          2800000
+        ],
+        [
+          "35000.00",
+          3500000
+        ],
+        [
+          "40000.00",
+          4000000
+        ],
+        [
+          "50000.50",
+          5000050
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "35000.123",
+          null
+        ]
+      ],
+      "basis": "IT-RAL-AMOUNT: Strict non-negative EUR RAL parser (0.00..500000.00, 2 decimal places / cents, ungrouped, unsigned)"
+    },
+    "fields": {
+      "annualRalField": {
+        "field": "annualRalEur",
+        "outputId": "inpsEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "40000.00",
+          367600
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "500000.01",
+            null
+          ],
+          [
+            "35,000.00",
+            null
+          ],
+          [
+            "35000.123",
+            null
+          ]
+        ],
+        "basis": "Annual gross RAL in EUR (0.00..500000.00, ungrouped, <=2dp)"
+      },
+      "inpsRateField": {
+        "field": "inpsEmployeeRatePct",
+        "outputId": "inpsEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "9.19",
+          321650
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-0.01",
+            null
+          ],
+          [
+            "15.01",
+            null
+          ],
+          [
+            "9.195",
+            null
+          ]
+        ],
+        "basis": "Employee INPS rate in % (0.00..15.00, <=2dp)"
+      },
+      "taxYearField": {
+        "field": "taxYear",
+        "outputId": "irpefMidRatePct",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "2026",
+          33
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "2024",
+            null
+          ],
+          [
+            "2027",
+            null
+          ]
+        ],
+        "basis": "IRPEF tax year model enum (2026 / 2025)"
+      },
+      "mensilitaField": {
+        "field": "mensilita",
+        "outputId": "monthlyGrossEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "14",
+          250000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "12",
+            null
+          ],
+          [
+            "15",
+            null
+          ]
+        ],
+        "basis": "Annual monthly installments enum (13 / 14)"
+      },
+      "cuneoField": {
+        "field": "cuneoFiscale",
+        "outputId": "cuneoExtraDetrazioneEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "off",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "true",
+            null
+          ],
+          [
+            "auto",
+            null
+          ]
+        ],
+        "basis": "Cuneo Fiscale toggle enum (on / off)"
+      },
+      "regionField": {
+        "field": "regionPreset",
+        "outputId": "totalAddizionaliEur",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "none",
+          0
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "sicilia",
+            null
+          ],
+          [
+            "custom",
+            null
+          ]
+        ],
+        "basis": "Regional & municipal addizionali preset enum"
+      }
+    },
+    "boundaries": {
+      "irpef28kBracket": {
+        "field": "annualRalEur",
+        "outputId": "irpefTier2Eur",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "30833.60",
+          0
+        ],
+        "at": [
+          "30833.61",
+          0
+        ],
+        "after": [
+          "30833.63",
+          1
+        ],
+        "basis": "At default 9.19% INPS, RAL EUR 30,833.61 yields exact EUR 28,000.00 imponibile (0 tier-2 IRPEF); EUR 30,833.63 yields EUR 28,000.02 imponibile -> 1 cent at 33%"
+      },
+      "irpef50kBracket": {
+        "field": "annualRalEur",
+        "outputId": "irpefTier3Eur",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "55060.00",
+          0
+        ],
+        "at": [
+          "55060.01",
+          0
+        ],
+        "after": [
+          "55060.04",
+          1
+        ],
+        "basis": "At default 9.19% INPS, RAL EUR 55,060.01 yields exact EUR 50,000.00 imponibile (0 tier-3 IRPEF); EUR 55,060.04 yields EUR 50,000.02 imponibile -> 1 cent at 43%"
+      },
+      "cuneo20kSwitch": {
+        "field": "annualRalEur",
+        "outputId": "cuneoExtraDetrazioneEur",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "22024.00",
+          0
+        ],
+        "at": [
+          "22024.01",
+          0
+        ],
+        "after": [
+          "22024.02",
+          100000
+        ],
+        "basis": "At default 9.19% INPS, RAL EUR 22,024.01 yields exact EUR 20,000.00 imponibile (bonus zone, 0 extra credit); EUR 22,024.02 yields EUR 20,000.01 -> EUR 1,000.00 extra credit"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "28000.00",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "inpsEur": 0,
+        "imponibileIrpefEur": 2800000,
+        "irpefTier1Eur": 644000,
+        "irpefTier2Eur": 0,
+        "irpefTier3Eur": 0,
+        "grossIrpefEur": 644000,
+        "irpefMidRatePct": 33,
+        "irpefSavingsVs2025Eur": 0,
+        "detrazioneBaseEur": 197500,
+        "cuneoExtraDetrazioneEur": 100000,
+        "netIrpefEur": 346500,
+        "annualNetEur": 2453500
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: Imponibile EUR 28,000 exact -> 23% = EUR 6,440.00 gross IRPEF — 28,000*23%=6,440; Art13=1,910+65=1,975; Cuneo=1,000; Net IRPEF=3,465; Net=24,535"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "40000.00",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "imponibileIrpefEur": 4000000,
+        "irpefTier1Eur": 644000,
+        "irpefTier2Eur": 396000,
+        "irpefTier3Eur": 0,
+        "grossIrpefEur": 1040000,
+        "irpefMidRatePct": 33,
+        "irpefSavingsVs2025Eur": 24000,
+        "detrazioneBaseEur": 86818,
+        "cuneoExtraDetrazioneEur": 0,
+        "netIrpefEur": 953182
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: Imponibile EUR 40,000 -> 2026 33% 2nd tier = EUR 10,400.00 — 6,440 + 12,000*33% (3,960) = 10,400; saves EUR 240 vs 2025 35%; Art13=1910*10/22=868.18"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "50000.00",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "imponibileIrpefEur": 5000000,
+        "irpefTier1Eur": 644000,
+        "irpefTier2Eur": 726000,
+        "irpefTier3Eur": 0,
+        "grossIrpefEur": 1370000,
+        "irpefSavingsVs2025Eur": 44000,
+        "detrazioneBaseEur": 0,
+        "netIrpefEur": 1370000,
+        "annualNetEur": 3630000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: Imponibile EUR 50,000 exact -> 2026 = EUR 13,700.00 — 6,440 + 22,000*33% (7,260) = 13,700; saves EUR 440 vs 2025; Net=36,300"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "70000.00",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "imponibileIrpefEur": 7000000,
+        "irpefTier1Eur": 644000,
+        "irpefTier2Eur": 726000,
+        "irpefTier3Eur": 860000,
+        "grossIrpefEur": 2230000,
+        "irpefSavingsVs2025Eur": 44000,
+        "detrazioneBaseEur": 0,
+        "netIrpefEur": 2230000,
+        "annualNetEur": 4770000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: Imponibile EUR 70,000 -> 43% 3rd tier = EUR 22,300.00 — 13,700 + 20,000*43% (8,600) = 22,300; Net=47,700"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "40000.00",
+        "inpsEmployeeRatePct": "9.19",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "inpsEur": 367600,
+        "imponibileIrpefEur": 3632400,
+        "irpefTier1Eur": 644000,
+        "irpefTier2Eur": 274692,
+        "grossIrpefEur": 918692,
+        "irpefSavingsVs2025Eur": 16648,
+        "detrazioneBaseEur": 118733,
+        "cuneoExtraDetrazioneEur": 45950,
+        "appliedDetrazioneEur": 164683,
+        "netIrpefEur": 754009,
+        "annualNetEur": 2878391
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: EUR 40,000 RAL at 9.19% INPS -> INPS EUR 3,676.00, Imponibile EUR 36,324.00 — INPS=3,676; Imp=36,324; T2=8,324*33%=2,746.92; Art13=1,187.33; Cuneo=459.50; Net=28,783.91"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "35000.00",
+        "inpsEmployeeRatePct": "9.19",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "avg"
+      },
+      "expected": {
+        "inpsEur": 321650,
+        "imponibileIrpefEur": 3178350,
+        "irpefTier1Eur": 644000,
+        "irpefTier2Eur": 124856,
+        "grossIrpefEur": 768856,
+        "irpefMidRatePct": 33,
+        "irpefSavingsVs2025Eur": 7567,
+        "detrazioneBaseEur": 164652,
+        "cuneoExtraDetrazioneEur": 100000,
+        "appliedDetrazioneEur": 264652,
+        "netIrpefEur": 504204,
+        "addizionaleRegionaleEur": 54985,
+        "addizionaleComunaleEur": 25427,
+        "totalAddizionaliEur": 80412,
+        "totalTaxesEur": 584616,
+        "annualNetEur": 2593734,
+        "monthlyNetEur": 199518
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Default 2026 scenario: EUR 35,000 RAL, 9.19% INPS, 13 mensilita, Cuneo ON, avg addizionali — Default 2026: INPS=3,216.50; Imp=31,783.50; Gross IRPEF=7,688.56; Net=25,937.34 (1,995.18 x 13)"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "40000.00",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2025",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "irpefMidRatePct": 35,
+        "irpefTier2Eur": 420000,
+        "grossIrpefEur": 1064000,
+        "irpefSavingsVs2025Eur": 0
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "2025 comparison at EUR 40,000 imponibile: 35% 2nd tier -> EUR 10,640.00 — 2025 35% tier: 6,440 + 12,000*35% = 10,640 (EUR 240 higher than 2026)"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "50000.00",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2025",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "irpefMidRatePct": 35,
+        "irpefTier2Eur": 770000,
+        "grossIrpefEur": 1414000,
+        "irpefSavingsVs2025Eur": 0
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "2025 comparison at EUR 50,000 imponibile: 35% 2nd tier -> EUR 14,140.00 — 2025 35% tier: 6,440 + 22,000*35% = 14,140 (EUR 440 higher than 2026)"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "0.00",
+        "inpsEmployeeRatePct": "9.19",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "avg"
+      },
+      "expected": {
+        "inpsEur": 0,
+        "imponibileIrpefEur": 0,
+        "grossIrpefEur": 0,
+        "detrazioneBaseEur": 0,
+        "cuneoBonusEur": 0,
+        "netIrpefEur": 0,
+        "totalAddizionaliEur": 0,
+        "annualNetEur": 0,
+        "monthlyNetEur": 0,
+        "effectiveRateBps": 0,
+        "netRatioBps": 0
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Zero RAL EUR 0.00 -> all outputs zero without division by zero — Zero income produces zero tax, zero deductions, and 0.00% ratios"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "8500.00",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "avg"
+      },
+      "expected": {
+        "grossIrpefEur": 195500,
+        "detrazioneBaseEur": 195500,
+        "appliedDetrazioneEur": 195500,
+        "netIrpefEur": 0,
+        "totalAddizionaliEur": 0,
+        "cuneoBonusEur": 60350,
+        "annualNetEur": 910350
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "No-tax area EUR 8,500 exact -> net IRPEF 0, addizionali 0, 7.1% cuneo bonus EUR 603.50 — 8,500*23%=1,955 fully offset by Art13 1,955 -> addizionali=0; 7.1% bonus=603.50"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "8500.01",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "cuneoBonusEur": 45050,
+        "grossIrpefEur": 195500,
+        "netIrpefEur": 0
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Cuneo bonus tier 1 cliff EUR 8,500.01 -> drops from 7.1% to 5.3% — 8,500.01 * 5.3% = 450.50053 -> EUR 450.50"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "15000.00",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "grossIrpefEur": 345000,
+        "detrazioneBaseEur": 195500,
+        "netIrpefEur": 149500,
+        "cuneoBonusEur": 79500,
+        "annualNetEur": 1430000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Cuneo bonus tier 2 exact EUR 15,000 -> 5.3% = EUR 795.00 — 15,000*23%=3,450 - 1,955 = 1,495; bonus 5.3%=795; Net=14,300"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "15000.01",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "cuneoBonusEur": 72000,
+        "detrazioneBaseEur": 310000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Cuneo bonus tier 3 cliff EUR 15,000.01 -> 4.8% bonus and Art13 15k-28k formula — 15,000.01 * 4.8% = 720.00; Art13=1,910+1,190*(12999.99/13000)=3,100.00"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "20000.00",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "grossIrpefEur": 460000,
+        "cuneoBonusEur": 96000,
+        "cuneoExtraDetrazioneEur": 0
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Cuneo bonus upper boundary EUR 20,000 exact -> 4.8% = EUR 960.00, extra credit 0 — 20,000 * 4.8% = 960.00; extra tax credit still 0"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "20000.01",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "cuneoBonusEur": 0,
+        "cuneoExtraDetrazioneEur": 100000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Cuneo switches to EUR 1,000 extra credit at EUR 20,000.01 — >20,000 switches from bonus (0) to EUR 1,000 extra IRPEF credit"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "25000.00",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "detrazioneBaseEur": 218462
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Art. 13 +EUR 65 band lower boundary EUR 25,000.00 exact -> no +EUR 65 — 1,910 + 1,190*(3,000/13,000) = 1,910 + 274.62 = 2,184.62 (no +65 at <=25k)"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "25000.01",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "detrazioneBaseEur": 224961
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Art. 13 +EUR 65 band lower cliff EUR 25,000.01 -> +EUR 65 applied — 1,910 + 274.61 + 65 = 2,249.61"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "28000.01",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "irpefTier1Eur": 644000,
+        "irpefTier2Eur": 0,
+        "grossIrpefEur": 644000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "IRPEF 2nd tier cliff EUR 28,000.01 -> 33% on EUR 0.01 rounds to 0 cents — 1 cent * 33% = 0.33 cents -> rounds HALF_UP to 0"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "28001.00",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "irpefTier1Eur": 644000,
+        "irpefTier2Eur": 33,
+        "grossIrpefEur": 644033,
+        "irpefSavingsVs2025Eur": 2
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "IRPEF 2nd tier EUR 28,001.00 -> EUR 0.33 in 2026 (saves EUR 0.02 vs 2025) — EUR 1.00 above 28k taxed at 33% = EUR 0.33 vs 2025 EUR 0.35"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "32000.00",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "cuneoExtraDetrazioneEur": 100000,
+        "irpefTier2Eur": 132000,
+        "grossIrpefEur": 776000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Cuneo EUR 1,000 flat credit upper exact EUR 32,000.00 — 32,000 exact receives full EUR 1,000 extra credit; T2=4,000*33%=1,320"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "36000.00",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "cuneoExtraDetrazioneEur": 50000,
+        "irpefTier2Eur": 264000,
+        "grossIrpefEur": 908000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Cuneo taper midpoint EUR 36,000.00 -> EUR 500.00 credit — 1,000*(4,000/8,000)=500; T2=8,000*33%=2,640"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "35000.00",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "detrazioneBaseEur": 136727,
+        "cuneoExtraDetrazioneEur": 62500
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Art. 13 +EUR 65 band upper exact EUR 35,000.00 -> +EUR 65 included — 1,910*(15/22)=1,302.27 + 65 = 1,367.27; Cuneo=1,000*(5/8)=625"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "35000.01",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "detrazioneBaseEur": 130227
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Art. 13 +EUR 65 band upper cliff EUR 35,000.01 -> +EUR 65 drops off — Above 35k drops EUR 65 band -> 1,302.27"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "35000.00",
+        "inpsEmployeeRatePct": "9.19",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "off",
+        "regionPreset": "avg"
+      },
+      "expected": {
+        "cuneoExtraDetrazioneEur": 0,
+        "cuneoBonusEur": 0,
+        "appliedDetrazioneEur": 164652,
+        "netIrpefEur": 604204,
+        "annualNetEur": 2493734
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Cuneo OFF on default EUR 35,000 RAL -> net annual drops by exact EUR 1,000.00 — Without Cuneo credit, net IRPEF increases by 1,000.00 -> Net=24,937.34"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "15000.00",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "off",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "cuneoBonusEur": 0,
+        "annualNetEur": 1350500
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Cuneo OFF at EUR 15,000 imponibile -> no tax-free bonus — 15,000 - 1,495 = 13,505.00"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "35000.00",
+        "inpsEmployeeRatePct": "9.19",
+        "taxYear": "2026",
+        "mensilita": "14",
+        "cuneoFiscale": "on",
+        "regionPreset": "avg"
+      },
+      "expected": {
+        "annualNetEur": 2593734,
+        "monthlyNetEur": 185267,
+        "monthlyGrossEur": 250000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "14 mensilita on default EUR 35,000 RAL -> EUR 1,852.67/mo net, EUR 2,500.00/mo gross — 25,937.34 / 14 = 1,852.667 -> 1,852.67; 35,000 / 14 = 2,500.00"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "35000.00",
+        "inpsEmployeeRatePct": "9.19",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "lazio"
+      },
+      "expected": {
+        "addizionaleRegionaleEur": 105839,
+        "addizionaleComunaleEur": 28605,
+        "totalAddizionaliEur": 134444
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Lazio / Roma addizionali (3.33% + 0.90%) on EUR 35,000 RAL — 31,783.50 * 3.33% = 1,058.39; * 0.90% = 286.05; total = 1,344.44"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "35000.00",
+        "inpsEmployeeRatePct": "9.19",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "veneto"
+      },
+      "expected": {
+        "addizionaleRegionaleEur": 39094,
+        "addizionaleComunaleEur": 25427,
+        "totalAddizionaliEur": 64521
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Veneto / Venezia addizionali (1.23% + 0.80%) on EUR 35,000 RAL — 31,783.50 * 1.23% = 390.94; * 0.80% = 254.27; total = 645.21"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "35000.00",
+        "inpsEmployeeRatePct": "9.19",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "toscana"
+      },
+      "expected": {
+        "addizionaleRegionaleEur": 51489,
+        "addizionaleComunaleEur": 6357,
+        "totalAddizionaliEur": 57846
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Toscana / Firenze addizionali (1.62% + 0.20%) on EUR 35,000 RAL — 31,783.50 * 1.62% = 514.89; * 0.20% = 63.57; total = 578.46"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "50000.00",
+        "inpsEmployeeRatePct": "9.19",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "emilia"
+      },
+      "expected": {
+        "inpsEur": 459500,
+        "imponibileIrpefEur": 4540500,
+        "irpefTier2Eur": 574365,
+        "grossIrpefEur": 1218365,
+        "addizionaleRegionaleEur": 92172,
+        "addizionaleComunaleEur": 36324,
+        "totalAddizionaliEur": 128496
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Emilia-Romagna / Bologna on EUR 50,000 RAL (9.19% INPS) — INPS=4,595; Imp=45,405; T2=17,405*33%=5,743.65; Add=921.72+363.24=1,284.96"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "100000.00",
+        "inpsEmployeeRatePct": "9.19",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "lombardia"
+      },
+      "expected": {
+        "inpsEur": 919000,
+        "imponibileIrpefEur": 9081000,
+        "irpefTier1Eur": 644000,
+        "irpefTier2Eur": 726000,
+        "irpefTier3Eur": 1754830,
+        "grossIrpefEur": 3124830,
+        "irpefSavingsVs2025Eur": 44000,
+        "detrazioneBaseEur": 0,
+        "netIrpefEur": 3124830,
+        "addizionaleRegionaleEur": 157101,
+        "addizionaleComunaleEur": 72648,
+        "totalAddizionaliEur": 229749,
+        "annualNetEur": 5726421
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "High income EUR 100,000 RAL, 9.19% INPS, Lombardia (43% 3rd bracket) — INPS=9,190; Imp=90,810; Gross IRPEF=31,248.30; Add=2,297.49; Net=57,264.21"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "25000.00",
+        "inpsEmployeeRatePct": "9.19",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "piemonte"
+      },
+      "expected": {
+        "inpsEur": 229750,
+        "imponibileIrpefEur": 2270250,
+        "irpefTier1Eur": 522158,
+        "grossIrpefEur": 522158,
+        "cuneoExtraDetrazioneEur": 100000,
+        "addizionaleRegionaleEur": 48356,
+        "addizionaleComunaleEur": 18162
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Piemonte / Torino on EUR 25,000 RAL (9.19% INPS) — INPS=2,297.50; Imp=22,702.50; IRPEF=5,221.58; Cuneo=1,000; Add=483.56+181.62"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "60000.00",
+        "inpsEmployeeRatePct": "10.19",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "campania"
+      },
+      "expected": {
+        "inpsEur": 611400,
+        "imponibileIrpefEur": 5388600,
+        "irpefTier1Eur": 644000,
+        "irpefTier2Eur": 726000,
+        "irpefTier3Eur": 167098,
+        "grossIrpefEur": 1537098,
+        "detrazioneBaseEur": 0,
+        "netIrpefEur": 1537098
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "Custom INPS 10.19% (+1% IVS) on EUR 60,000 RAL, Campania — INPS 10.19%=6,114; Imp=53,886; T3=3,886*43%=1,670.98; Gross IRPEF=15,370.98"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "it-ral-netto-2026",
+      "input": {
+        "annualRalEur": "50001.00",
+        "inpsEmployeeRatePct": "0.00",
+        "taxYear": "2026",
+        "mensilita": "13",
+        "cuneoFiscale": "on",
+        "regionPreset": "none"
+      },
+      "expected": {
+        "irpefTier1Eur": 644000,
+        "irpefTier2Eur": 726000,
+        "irpefTier3Eur": 43,
+        "grossIrpefEur": 1370043,
+        "detrazioneBaseEur": 0,
+        "irpefSavingsVs2025Eur": 44000
+      },
+      "sourceRefs": [
+        "https://www.agenziaentrate.gov.it/portale/web/guest/schede/dichiarazioni/irpef"
+      ],
+      "derivation": [
+        "IRPEF 3rd tier cliff EUR 50,001.00 imponibile -> EUR 0.43 in 43% bracket — EUR 1.00 above 50k taxed at 43% = EUR 0.43; Art13 drops to 0"
+      ]
+    }
+  ]
+}
